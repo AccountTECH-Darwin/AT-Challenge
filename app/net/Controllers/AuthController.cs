@@ -38,7 +38,7 @@ namespace net.Controllers
 
             var agent = _agentRepo.GetByUsername(request.Username);
             if (agent == null || !_passwordHasher.Verify(request.Password, agent.PasswordHash))
-                return Unauthorized(new { error = "Invalid username or password." });
+                return StatusCode(401, new { error = "Invalid username or password." });
 
             _agentRepo.UpdateStatus(agent.Id, "active");
 

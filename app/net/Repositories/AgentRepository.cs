@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using Dapper;
 using Microsoft.Extensions.Configuration;
@@ -55,6 +56,15 @@ namespace net.Repositories
             }
         }
 
+        public IEnumerable<Agent> GetAll()
+        {
+            using (var conn = CreateConnection())
+            {
+                return conn.Query<Agent>(
+                    "SELECT Id, ParentId, FirstName, LastName, PhoneNumber, Username, Status, CreatedAt FROM Agents ORDER BY Id");
+            }
+        }
+
         public void CreateAgent(CreateAgentDto dto)
         {
             using (var conn = CreateConnection())
@@ -71,6 +81,24 @@ namespace net.Repositories
                         dto.Username,
                         dto.PasswordHash
                     });
+            }
+        }
+
+        public void DeleteById(int id, int? newParentId)
+        {
+            using (var conn = CreateConnection())
+            {
+                conn.Open();
+                using (var tx = conn.BeginTransaction())
+                {
+                    // Reparent the deleted agent's children to preserve the lineage
+                    conn.Execute(
+                        "UPDATE Agents SET ParentId = @NewParentId WHERE ParentId = @Id",
+                        new { NewParentId = newParentId, Id = id }, tx);
+
+                    conn.Execute("DELETE FROM Agents WHERE Id = @Id", new { Id = id }, tx);
+                    tx.Commit();
+                }
             }
         }
     }
