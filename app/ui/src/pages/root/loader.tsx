@@ -1,15 +1,19 @@
 import { LoaderFunctionArgs, redirect } from "react-router-dom";
+import authController from "../../controllers/auth-controller";
 
-export function rootLoader({ request: _ }: LoaderFunctionArgs) {
-  // TODO: implement authentication
-  const isAuthenticated = false;
+export async function rootLoader({ request: _ }: LoaderFunctionArgs) {
+  const agent = await authController.me();
+  const isAuthenticated = agent !== null;
 
   const pathname = new URL(_.url).pathname;
-  const redirectTo = isAuthenticated ? "/home" : "/login";
 
-  if (pathname === redirectTo) {
-    return null;
+  if (!isAuthenticated && pathname !== "/login") {
+    return redirect("/login");
   }
 
-  return isAuthenticated ? null : redirect(redirectTo);
+  if (isAuthenticated && (pathname === "/login" || pathname === "/")) {
+    return redirect("/home");
+  }
+
+  return null;
 }

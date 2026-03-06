@@ -1,13 +1,18 @@
 import { NavBar, Page } from "../../components";
 import { ReferralTable } from "./referral-table";
 import { AddReferralModal } from "./add_referral_modal";
-import { useLoaderData } from "react-router-dom";
+import { useLoaderData, useNavigate } from "react-router-dom";
 import type { AgentReferral } from "../../models";
+import authController from "../../controllers/auth-controller";
 
 export function HomePage() {
   const data = useLoaderData() as AgentReferral[];
+  const navigate = useNavigate();
 
-  const handleLogout = () => {}
+  const handleLogout = async () => {
+    await authController.logout();
+    navigate("/login");
+  };
 
   return (
     <Page className="p-8">

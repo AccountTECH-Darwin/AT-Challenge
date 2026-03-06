@@ -1,4 +1,4 @@
-import { Form } from "react-router-dom";
+import { Form, useActionData } from "react-router-dom";
 import { ApiStatus, Page } from "../../components";
 import {
   Button,
@@ -12,6 +12,8 @@ import {
 } from "@nextui-org/react";
 
 export function LoginPage() {
+  const actionData = useActionData() as { error?: string } | undefined;
+
   return (
     <Page className="justify-center items-center">
       <Card as={Form} className="w-1/2 lg:w-1/3" method="POST">
@@ -21,9 +23,14 @@ export function LoginPage() {
           <ApiStatus />
         </CardHeader>
         <CardBody>
-          <Input name="username" type="text" label="Username" required/>
+          <Input name="username" type="text" label="Username" required />
           <Spacer y={4} />
           <Input name="password" type="password" label="Password" required />
+          {actionData?.error && (
+            <p className="text-red-500 text-sm mt-2 text-center">
+              {actionData.error}
+            </p>
+          )}
         </CardBody>
         <CardFooter className="justify-center">
           <Button type="submit">Login</Button>

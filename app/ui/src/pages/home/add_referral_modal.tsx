@@ -9,52 +9,45 @@ import {
   useDisclosure,
 } from "@nextui-org/react";
 import { Form } from "react-router-dom";
+import { AddUserIcon } from "../../components";
 
-export function AddReferralModal() {
+interface AddReferralModalProps {
+  parentId?: number | null;
+}
+
+export function AddReferralModal({ parentId }: AddReferralModalProps) {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
   return (
     <>
-      <Button onPress={onOpen}>Add</Button>
+      <Button isIconOnly variant="flat" onPress={onOpen} title="Add agent">
+        <AddUserIcon />
+      </Button>
       <Modal isOpen={isOpen} onOpenChange={onOpenChange} placement="top-center">
         <ModalContent as={Form} method="POST">
           {(onClose) => (
             <>
-              <ModalHeader className="flex justify-center">
-                New Agent
-              </ModalHeader>
+              <ModalHeader className="flex justify-center">New Agent</ModalHeader>
               <ModalBody>
-                <fieldset className="flex flex-col gap-4">
-                  <legend className="font-semibold mb-4">
-                    Personal Information
-                  </legend>
+                {parentId != null && (
+                  <input type="hidden" name="parentId" value={parentId} />
+                )}
 
+                <fieldset className="flex flex-col gap-4">
+                  <legend className="font-semibold mb-4">Personal Information</legend>
                   <div className="flex gap-4">
                     <Input name="firstName" label="First name" required />
                     <Input name="lastName" label="Last name" required />
                   </div>
-
                   <Input name="phone" label="Phone" required />
                 </fieldset>
 
                 <fieldset className="flex flex-col gap-4">
                   <legend className="font-semibold mb-4">Access Details</legend>
-
                   <Input name="username" label="Username" required />
-
                   <div className="flex gap-4">
-                    <Input
-                      name="password"
-                      label="Password"
-                      type="password"
-                      required
-                    />
-                    <Input
-                      name="confirmPassword"
-                      label="Confirm Password"
-                      type="password"
-                      required
-                    />
+                    <Input name="password" label="Password" type="password" required />
+                    <Input name="confirmPassword" label="Confirm Password" type="password" required />
                   </div>
                 </fieldset>
               </ModalBody>

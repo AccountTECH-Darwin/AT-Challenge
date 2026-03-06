@@ -1,16 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using net.Repositories;
+using net.Services;
 
 namespace net
 {
@@ -23,12 +18,10 @@ namespace net
 
         public IConfiguration Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
 
-            // Add CORS services
             services.AddCors(options =>
             {
                 options.AddPolicy("AllowAllOrigins",
@@ -40,7 +33,10 @@ namespace net
                     });
             });
 
-            services.AddScoped<IStatusRepository, StatusRepository>(); // Add this line
+            services.AddScoped<IStatusRepository, StatusRepository>();
+            services.AddScoped<IAgentRepository, AgentRepository>();
+            services.AddScoped<ISessionRepository, SessionRepository>();
+            services.AddSingleton<IPasswordHasher, PasswordHasher>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -61,6 +57,37 @@ namespace net
             app.UseCors("AllowAllOrigins");
 
             app.UseMvc();
+
+            SeedAdminUser(app.ApplicationServices);
+        }
+
+        private void SeedAdminUser(IServiceProvider services)
+        {
+            using (var scope = services.CreateScope())
+            {
+                var agentRepo = scope.ServiceProvider.GetRequiredService<IAgentRepository>();
+                var hasher    = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+
+                try
+                {
+                    if (!agentRepo.AnyAgentExists())
+                    {
+                        agentRepo.CreateAgent(new net.DTOs.CreateAgentDto
+                        {
+                            FirstName    = "Admin",
+                            LastName     = "User",
+                            PhoneNumber  = "+10000000000",
+                            Username     = "admin",
+                            PasswordHash = hasher.Hash("Password123!"),
+                            ParentId     = null
+                        });
+                    }
+                }
+                catch
+                {
+                    // DB may not be ready yet (migration not run); skip seeding silently.
+                }
+            }
         }
     }
 }

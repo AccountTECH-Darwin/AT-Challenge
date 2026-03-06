@@ -1,17 +1,22 @@
 using System;
 using System.Data.SqlClient;
 using Dapper;
+using Microsoft.Extensions.Configuration;
 
 namespace net.Repositories
 {
-    public class StatusRepository: IStatusRepository
+    public class StatusRepository : IStatusRepository
     {
+        private readonly string _connStr;
+
+        public StatusRepository(IConfiguration configuration)
+        {
+            _connStr = configuration.GetConnectionString("Default");
+        }
 
         string IStatusRepository.getStatus()
         {
-            string connectionString = "Server=sqlserver;Database=master;User Id=sa;Password=ATChal1enge!;";
-
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (var connection = new SqlConnection(_connStr))
             {
                 try
                 {
@@ -23,6 +28,5 @@ namespace net.Repositories
                 }
             }
         }
-
     }
 }
