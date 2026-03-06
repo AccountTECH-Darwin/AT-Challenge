@@ -7,7 +7,7 @@ using net.Services;
 
 namespace net.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/agents")]
     [ApiController]
     public class AgentController : ControllerBase
     {
@@ -27,22 +27,28 @@ namespace net.Controllers
             _passwordHasher = passwordHasher;
         }
 
-        private bool IsAuthenticated()
+        private int? GetCurrentAgentId()
         {
             if (!Request.Cookies.TryGetValue(SessionCookieName, out var rawId) ||
                 !Guid.TryParse(rawId, out var sessionId))
-                return false;
+                return null;
 
             var session = _sessionRepo.GetSession(sessionId);
-            return session != null && session.ExpiresAt > DateTime.UtcNow;
+            if (session == null || session.ExpiresAt <= DateTime.UtcNow)
+                return null;
+
+            return session.AgentId;
         }
 
         [HttpGet]
         public IActionResult GetAll()
         {
-            if (!IsAuthenticated()) return Unauthorized();
+            var currentAgentId = GetCurrentAgentId();
+            if (currentAgentId == null) return Unauthorized();
 
-            var agents = _agentRepo.GetAll();
+            var agents = _agentRepo.GetAll()
+                .Where(a => a.Id != currentAgentId.Value);
+
             return Ok(agents.Select(a => new
             {
                 id          = a.Id,
@@ -58,7 +64,7 @@ namespace net.Controllers
         [HttpPost]
         public IActionResult Create([FromBody] CreateAgentRequest request)
         {
-            if (!IsAuthenticated()) return Unauthorized();
+            if (GetCurrentAgentId() == null) return Unauthorized();
 
             if (string.IsNullOrWhiteSpace(request?.Username) ||
                 string.IsNullOrWhiteSpace(request?.Password))
@@ -83,7 +89,7 @@ namespace net.Controllers
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            if (!IsAuthenticated()) return Unauthorized();
+            if (GetCurrentAgentId() == null) return Unauthorized();
 
             var agent = _agentRepo.GetById(id);
             if (agent == null) return NotFound();

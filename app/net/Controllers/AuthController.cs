@@ -6,7 +6,7 @@ using net.Services;
 
 namespace net.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/auth")]
     [ApiController]
     public class AuthController : ControllerBase
     {
