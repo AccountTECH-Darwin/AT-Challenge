@@ -52,8 +52,6 @@ namespace net
                 app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
-
             app.UseCors("AllowFrontend");
 
             app.UseMvc();
