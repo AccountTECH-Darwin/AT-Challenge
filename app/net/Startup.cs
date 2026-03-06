@@ -24,10 +24,11 @@ namespace net
 
             services.AddCors(options =>
             {
-                options.AddPolicy("AllowAllOrigins",
+                options.AddPolicy("AllowFrontend",
                     builder =>
                     {
-                        builder.AllowAnyOrigin()
+                        builder.WithOrigins("http://127.0.0.1:5173")
+                            .AllowCredentials()
                             .AllowAnyMethod()
                             .AllowAnyHeader();
                     });
@@ -53,8 +54,7 @@ namespace net
 
             app.UseHttpsRedirection();
 
-            // Use CORS policy
-            app.UseCors("AllowAllOrigins");
+            app.UseCors("AllowFrontend");
 
             app.UseMvc();
 
